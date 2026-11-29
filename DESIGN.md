@@ -405,7 +405,12 @@ view never infers them from diffs of the simulation state.
   side, graphics, a performance readout, and reset progress (tap twice); kept on the device in
   `user://settings.cfg`, acting through the audio buses Master, Music and SFX.
 - The map scrolls by dragging (finger or mouse) or the mouse wheel. A press
-  that travels more than 14 px is a scroll, never a tap on the node beneath it.
+  that travels more than 14 px is a scroll, never a tap on the node beneath it;
+  like a phone's own lists, those first 14 px are not applied, so the path
+  doesn't jump when the drag is recognised. A flick glides on after the finger
+  lifts, at the speed of the drag's last tenth of a second, and slows to a
+  stop (or stops at either end); a finger that rests before lifting leaves no
+  glide. A touch on a gliding map catches it and is no tap (issue #28).
 - Escape, or Android's back button, pauses a battle.
 - Leaving the game (minimised, or another app or tab in front) pauses a
   battle and silences everything; coming back restores the sound, the battle
@@ -571,3 +576,4 @@ Peak scene: 120 squad + ~300 enemies + ~1,500 projectiles.
 | 58 | The relic sword is polished steel | Active |
 | 59 | The APK checks the latest GitHub release for updates and downloads its APK | Active |
 | 60 | The adaptive icon's background is a rounded tile, for launchers that apply no mask | Active |
+| 61 | The map's scroll glides after a flick and a touch catches it, as a phone's own lists do | Active |

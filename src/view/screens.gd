@@ -19,6 +19,10 @@ const SWAY := 170.0          ## how far the path winds left and right
 const STRIP := 720.0         ## the map is drawn in a strip this wide, centred on any screen
 const DRAG := 14.0           ## pixels a press may travel and still count as a tap
 const WHEEL := 90.0          ## pixels one mouse-wheel notch scrolls
+const FLICK := 0.1           ## seconds of a drag's last motion that set the speed it glides on with
+const GLIDE_MAX := 6000.0    ## pixels a second: the fastest a flick sends the map
+const FRICTION := 2.5        ## a glide loses this share of its speed each second, continuously
+const GLIDE_STOP := 30.0     ## pixels a second below which a glide is over; also what a touch must catch to not be a tap
 const BUTTON := 72.0
 
 var _menu: Control
@@ -28,6 +32,8 @@ var _offset := 0.0           ## how far the path is scrolled, 0 = its top at the
 var _drag_from := 0.0
 var _dragging := false
 var _dragged := false        ## this press became a scroll: the button it started on must not fire
+var _trail: Array[Vector2] = []   ## the drag's recent motion: (seconds, y), the last FLICK seconds of it
+var _glide := 0.0            ## pixels a second the map scrolls on by itself after a flick; 0 at rest
 var _pause: Control
 var _settings: Control
 var _settings_back: Control  ## the overlay the settings return to
@@ -132,6 +138,7 @@ func refresh_map(progress: Progress) -> void:
 		_map_node(node, progress, frontier)
 	await get_tree().process_frame
 	_offset = -((last - frontier) * ROW + ROW * 0.5 - _window.size.y * 0.55)
+	_glide = 0.0
 	_scroll_by(0.0)
 	if _menu.visible:
 		_frontier.grab_focus(true)
@@ -190,6 +197,8 @@ func _map_node(node: int, progress: Progress, frontier: int) -> void:
 ## Dragging (finger or mouse) and the mouse wheel scroll the map. Read here,
 ## before the buttons see the input, so a drag that starts on a node scrolls
 ## instead of choosing it. Touch reaches this as emulated mouse input.
+## As on a phone's own lists: a flick glides on after the finger lifts and
+## slows to a stop; a touch on a gliding map catches it, and is no tap.
 func _input(event: InputEvent) -> void:
 	if not _menu.visible or _volume_buttons.any(func(b: VolumeButton) -> bool: return b.is_open()):
 		return   # a drag on an open volume slider is the slider's, not the map's
@@ -200,10 +209,14 @@ func _input(event: InputEvent) -> void:
 			MOUSE_BUTTON_LEFT:
 				if event.pressed:
 					_dragging = _window.get_global_rect().has_point(event.position)
-					_dragged = false
+					_dragged = _dragging and absf(_glide) >= GLIDE_STOP
+					if _dragging:
+						_glide = 0.0
 					_drag_from = event.position.y
-				else:
+					_trail.clear()
+				elif _dragging:
 					_dragging = false
+					_glide = _flick() if _dragged else 0.0
 			MOUSE_BUTTON_WHEEL_UP:
 				if event.pressed:
 					_scroll_by(WHEEL)
@@ -215,6 +228,33 @@ func _input(event: InputEvent) -> void:
 			_dragged = true
 		if _dragged:
 			_scroll_by(event.relative.y)
+		var now := Time.get_ticks_usec() / 1e6
+		_trail.append(Vector2(now, event.position.y))
+		while _trail[0].x < now - FLICK:
+			_trail.pop_front()
+
+
+## The speed the drag's last FLICK seconds moved at, as the finger lifts: none
+## if it rested longer than that before lifting.
+func _flick() -> float:
+	var now := Time.get_ticks_usec() / 1e6
+	while not _trail.is_empty() and _trail[0].x < now - FLICK:
+		_trail.pop_front()
+	if _trail.size() < 2:
+		return 0.0
+	var span := maxf(_trail[-1].x - _trail[0].x, 1.0 / 120.0)   # events in one burst: at most a frame apart
+	return clampf((_trail[-1].y - _trail[0].y) / span, -GLIDE_MAX, GLIDE_MAX)
+
+
+func _process(delta: float) -> void:
+	if _glide == 0.0:
+		return
+	if not _menu.visible or not _scroll_by(_glide * delta):
+		_glide = 0.0   # the map left, or the glide ran into an end
+		return
+	_glide *= exp(-FRICTION * delta)
+	if absf(_glide) < GLIDE_STOP:
+		_glide = 0.0
 
 
 ## Escape steps back: from settings to where they opened, from pause into the
@@ -242,12 +282,15 @@ func _scroll_into_view(row: Control) -> void:
 		_scroll_by(_window.size.y - top - ROW)
 
 
-func _scroll_by(dy: float) -> void:
+## Scrolls the path by `dy`, as far as its ends allow; whether it moved.
+func _scroll_by(dy: float) -> bool:
 	var height := _path.get_combined_minimum_size().y
 	var lowest := minf(0.0, _window.size.y - height)
+	var was := _offset
 	_offset = clampf(_offset + dy, lowest, 0.0)
 	_path.offset_top = _offset
 	_path.offset_bottom = _offset + height
+	return _offset != was
 
 
 ## ---- pause and settings ------------------------------------------------
