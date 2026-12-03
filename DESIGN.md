@@ -409,7 +409,8 @@ view never infers them from diffs of the simulation state.
   view and rebuilds them as it scrolls, so it costs the same at any length
   (issue #29).
 - Away from the frontier, a button names it ("LEVEL 60", an arrow pointing
-  up) and glides the map back to it (issue #30).
+  up) and glides the map back to it (issue #30). It holds still while the
+  map moves, so it takes the first tap even mid-glide (issue #31).
 - The map scrolls by dragging (finger or mouse) or the mouse wheel. A press
   that travels more than 14 px is a scroll, never a tap on the node beneath it;
   like a phone's own lists, those first 14 px are not applied, so the path
@@ -585,3 +586,4 @@ Peak scene: 120 squad + ~300 enemies + ~1,500 projectiles.
 | 61 | The map's scroll glides after a flick and a touch catches it, as a phone's own lists do | Active |
 | 62 | The map shows every node from 1, building only the rows near the view | Active |
 | 63 | A button glides the map back to the frontier while it is out of view | Active |
+| 64 | A touch on the level button is a tap even mid-glide; only the moving nodes need a catch first | Active |

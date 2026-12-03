@@ -298,7 +298,9 @@ func _input(event: InputEvent) -> void:
 					_dragging = _window.get_global_rect().has_point(event.position)
 					if _dragging and _return:
 						_return.kill()   # a touch stops the way back, as it catches a glide
-					_dragged = _dragging and absf(_glide) >= GLIDE_STOP
+					# the level button holds still, so a touch on it is a tap even mid-glide
+					var on_current := _current.visible and _current.get_global_rect().has_point(event.position)
+					_dragged = _dragging and absf(_glide) >= GLIDE_STOP and not on_current
 					if _dragging:
 						_glide = 0.0
 					_drag_from = event.position.y

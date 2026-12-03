@@ -93,6 +93,7 @@ func _process(_delta: float) -> bool:
 			_check("the map reaches node 1", first != null and screens._window.get_global_rect().intersects(first.get_global_rect()), "lowest built %s" % _lowest(screens))
 			_check("only the rows near the view are built", screens._path.get_child_count() <= 25, "%d rows" % screens._path.get_child_count())
 			_check("away from the frontier, the way back shows", screens._current.visible and screens._current.text == "LEVEL 60", screens._current.text)
+			screens._glide = 2000.0   # still gliding from a flick: the button takes the first tap
 			var at := screens._current.get_global_rect().get_center()
 			_press(at, true)
 			_press(at, false)
