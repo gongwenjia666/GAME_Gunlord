@@ -54,6 +54,8 @@ var _frontier_node := 0
 var _last := 0               ## the highest node on the map: the frontier and the AHEAD locked ones above it
 var _progress: Progress      ## what the map shows, read as rows are built
 var _rows := {}              ## node -> its row: only those within a screen of the view (see _sync_rows)
+var _current: Button         ## back to the frontier, shown while it is out of view
+var _return: Tween           ## the glide back to the frontier, while it runs
 var _resume: Button
 var _result: Control
 var _result_title: Label
@@ -84,6 +86,23 @@ func _build_map() -> void:
 	_path.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	_path.mouse_filter = Control.MOUSE_FILTER_PASS
 	_window.add_child(_path)
+	_current = Ui.button(_window, "", Color(Ui.INK, 0.9), func() -> void:
+		if not _dragged:
+			_return_to_frontier())
+	var up := Ui.icon("right").get_image()
+	if up.is_compressed():
+		up.decompress()
+	up.rotate_90(COUNTERCLOCKWISE)
+	_current.icon = ImageTexture.create_from_image(up)
+	_current.add_theme_constant_override("icon_max_width", 40)
+	_current.add_theme_font_size_override("font_size", 30)
+	_current.custom_minimum_size = Vector2(0, 84)
+	_current.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	_current.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_current.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_current.offset_right = -24
+	_current.offset_bottom = -160   # clear of the update offer below it
+	_current.visible = false
 	var head := VBoxContainer.new()
 	head.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	head.offset_top = 100   # below the corner buttons, which sit at the top on narrow phones
@@ -158,6 +177,7 @@ func _frontier_offset() -> float:
 
 ## Builds the rows within a screen of the view and frees the rest, so the map
 ## costs the same however long it grows. A row holding keyboard focus stays.
+## Also shows the way back to the frontier while it is out of view.
 func _sync_rows() -> void:
 	if _progress == null:
 		return
@@ -176,11 +196,23 @@ func _sync_rows() -> void:
 	for node in range(lo, hi + 1):
 		if not _rows.has(node):
 			_rows[node] = _map_node(node)
+	var y := _row_top(_frontier_node) + ROW * 0.5 + _offset
+	_current.text = "LEVEL %d" % (_frontier_node + 1)
+	_current.visible = y < 0.0 or y > _window.size.y
 
 
 func _drop(row: Control) -> void:
 	_path.remove_child(row)   # off the path at once, not at the frame's end
 	row.queue_free()
+
+
+## Glides back to the frontier.
+func _return_to_frontier() -> void:
+	_glide = 0.0
+	if _return:
+		_return.kill()
+	_return = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_return.tween_method(func(at: float) -> void: _scroll_by(at - _offset), _offset, _frontier_offset(), 0.5)
 
 
 ## Gives the frontier keyboard focus, bringing its row into view first if it
@@ -264,6 +296,8 @@ func _input(event: InputEvent) -> void:
 			MOUSE_BUTTON_LEFT:
 				if event.pressed:
 					_dragging = _window.get_global_rect().has_point(event.position)
+					if _dragging and _return:
+						_return.kill()   # a touch stops the way back, as it catches a glide
 					_dragged = _dragging and absf(_glide) >= GLIDE_STOP
 					if _dragging:
 						_glide = 0.0

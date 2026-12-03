@@ -4,13 +4,14 @@ extends SceneTree
 ## it; the mouse wheel scrolls; a flick glides on after lifting, and a touch
 ## catches the glide without opening the node under it. Far along (node 60),
 ## the map still reaches node 1 at its bottom while building only the rows
-## near the view.
+## near the view, and a button there glides back to the frontier.
 ##   godot --headless --path . -s tests/map_input.gd     (prints PASS or FAIL lines)
 
 var _main: Node
 var _chosen := -1
 var _step := 0
 var _at := 0.0               ## the map's offset when a check began
+var _since := 0              ## ticks (ms) when the way back was tapped; 0 before
 
 
 func _init() -> void:
@@ -85,12 +86,21 @@ func _process(_delta: float) -> bool:
 			_main._progress.unlocked = 60
 			screens.refresh_map(_main._progress)
 		22:
-			_check("far along, the map opens on the frontier", screens._frontier != null, "frontier %s" % screens._frontier)
+			_check("far along, the map opens on the frontier", not screens._current.visible and screens._frontier != null, "frontier %s" % screens._frontier)
 			for k in 120:   # a long way down, past the first node
 				_wheel(screens, MOUSE_BUTTON_WHEEL_DOWN)
 			var first := _node_button(screens, "1")
 			_check("the map reaches node 1", first != null and screens._window.get_global_rect().intersects(first.get_global_rect()), "lowest built %s" % _lowest(screens))
 			_check("only the rows near the view are built", screens._path.get_child_count() <= 25, "%d rows" % screens._path.get_child_count())
+			_check("away from the frontier, the way back shows", screens._current.visible and screens._current.text == "LEVEL 60", screens._current.text)
+			var at := screens._current.get_global_rect().get_center()
+			_press(at, true)
+			_press(at, false)
+			_since = Time.get_ticks_msec()
+		_ when _since > 0 and Time.get_ticks_msec() - _since > 900:
+			var b := screens._frontier
+			_check("the way back brings the frontier into view", b != null and screens._window.get_global_rect().encloses(b.get_global_rect()), "offset %.0f" % screens._offset)
+			_check("and then hides", not screens._current.visible, "")
 			return true
 	return false
 
