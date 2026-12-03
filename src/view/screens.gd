@@ -13,7 +13,6 @@ signal reset_chosen
 signal update_chosen
 
 const AHEAD := 4             ## locked nodes shown beyond the frontier
-const BEHIND := 40           ## finished nodes shown behind it
 const ROW := 150.0           ## vertical distance between nodes on the map
 const SWAY := 170.0          ## how far the path winds left and right
 const STRIP := 720.0         ## the map is drawn in a strip this wide, centred on any screen
@@ -27,7 +26,7 @@ const BUTTON := 72.0
 
 var _menu: Control
 var _window: Control         ## the map's visible area; the path scrolls inside it
-var _path: VBoxContainer
+var _path: Control           ## the whole line, (_last + 1) rows tall; holds only the rows near the view
 var _offset := 0.0           ## how far the path is scrolled, 0 = its top at the window's top
 var _drag_from := 0.0
 var _dragging := false
@@ -50,7 +49,11 @@ var _volume_buttons: Array[VolumeButton] = []
 var _reset: Button
 var _armed := false          ## reset asks twice
 var _update: Button         ## on the map, when a newer build is out
-var _frontier: Button        ## the map's first unbeaten node
+var _frontier: Button        ## the map's first unbeaten node, while its row is built; else null
+var _frontier_node := 0
+var _last := 0               ## the highest node on the map: the frontier and the AHEAD locked ones above it
+var _progress: Progress      ## what the map shows, read as rows are built
+var _rows := {}              ## node -> its row: only those within a screen of the view (see _sync_rows)
 var _resume: Button
 var _result: Control
 var _result_title: Label
@@ -77,9 +80,8 @@ func _build_map() -> void:
 	_window.clip_contents = true
 	_window.mouse_filter = Control.MOUSE_FILTER_PASS
 	_menu.add_child(_window)
-	_path = VBoxContainer.new()
+	_path = Control.new()
 	_path.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	_path.add_theme_constant_override("separation", 0)
 	_path.mouse_filter = Control.MOUSE_FILTER_PASS
 	_window.add_child(_path)
 	var head := VBoxContainer.new()
@@ -118,8 +120,9 @@ func show_update(version: String) -> void:
 	_update.visible = true
 
 
-## The map: a winding line of nodes climbing from the first at the bottom,
-## scrolled so the frontier (the first unbeaten node) is in view.
+## The map: a winding line of nodes climbing from the first at the bottom to
+## AHEAD locked ones past the frontier (the first unbeaten node), scrolled so
+## the frontier is in view.
 func show_map(progress: Progress) -> void:
 	hide_all()
 	_menu.visible = true
@@ -128,26 +131,77 @@ func show_map(progress: Progress) -> void:
 
 ## Rebuilds the map's nodes, wherever it is showing or not (e.g. after a reset).
 func refresh_map(progress: Progress) -> void:
-	for child in _path.get_children():
-		_path.remove_child(child)
-		child.queue_free()
-	var frontier := progress.unlocked - 1
-	var first := maxi(0, frontier - BEHIND)
-	var last := frontier + AHEAD
-	for node in range(last, first - 1, -1):
-		_map_node(node, progress, frontier)
-	await get_tree().process_frame
-	_offset = -((last - frontier) * ROW + ROW * 0.5 - _window.size.y * 0.55)
+	_progress = progress
+	for node: int in _rows:
+		_drop(_rows[node])
+	_rows.clear()
+	_frontier = null
+	_frontier_node = progress.unlocked - 1
+	_last = _frontier_node + AHEAD
+	await get_tree().process_frame   # the window's size, once laid out
+	_offset = _frontier_offset()
 	_glide = 0.0
 	_scroll_by(0.0)
 	if _menu.visible:
-		_frontier.grab_focus(true)
+		_focus_frontier()
 
 
-func _map_node(node: int, progress: Progress, frontier: int) -> void:
+## Top of `node`'s row on the path: the highest node is at the top.
+func _row_top(node: int) -> float:
+	return (_last - node) * ROW
+
+
+## The offset that shows the frontier a little above the window's middle.
+func _frontier_offset() -> float:
+	return -(_row_top(_frontier_node) + ROW * 0.5 - _window.size.y * 0.55)
+
+
+## Builds the rows within a screen of the view and frees the rest, so the map
+## costs the same however long it grows. A row holding keyboard focus stays.
+func _sync_rows() -> void:
+	if _progress == null:
+		return
+	var top := -_offset - _window.size.y
+	var bottom := -_offset + 2.0 * _window.size.y
+	var hi := mini(_last, _last - floori(top / ROW))
+	var lo := maxi(0, _last - ceili(bottom / ROW))
+	var focus := get_viewport().gui_get_focus_owner()
+	for node: int in _rows.keys():
+		var row: Control = _rows[node]
+		if (node < lo or node > hi) and not (focus and row.is_ancestor_of(focus)):
+			_drop(row)
+			_rows.erase(node)
+			if node == _frontier_node:
+				_frontier = null
+	for node in range(lo, hi + 1):
+		if not _rows.has(node):
+			_rows[node] = _map_node(node)
+
+
+func _drop(row: Control) -> void:
+	_path.remove_child(row)   # off the path at once, not at the frame's end
+	row.queue_free()
+
+
+## Gives the frontier keyboard focus, bringing its row into view first if it
+## was scrolled away.
+func _focus_frontier() -> void:
+	if _frontier == null:
+		_scroll_by(_frontier_offset() - _offset)
+	_frontier.grab_focus(true)
+
+
+## One node's row: the STRIP-wide band of the path it sits in, centred.
+func _map_node(node: int) -> Control:
+	var progress := _progress
+	var frontier := _frontier_node
 	var row := Control.new()
-	row.custom_minimum_size = Vector2(STRIP, ROW)
-	row.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	row.anchor_left = 0.5
+	row.anchor_right = 0.5
+	row.offset_left = -STRIP / 2
+	row.offset_right = STRIP / 2
+	row.offset_top = _row_top(node)
+	row.offset_bottom = _row_top(node) + ROW
 	row.mouse_filter = Control.MOUSE_FILTER_PASS
 	_path.add_child(row)
 	var x := sin(node * 0.9) * SWAY
@@ -192,6 +246,7 @@ func _map_node(node: int, progress: Progress, frontier: int) -> void:
 	label.size = Vector2(300, 80)
 	label.position = Vector2(STRIP / 2 + x + 66, ROW * 0.5 - 30) if x < 0 else Vector2(STRIP / 2 + x - 366, ROW * 0.5 - 30)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return row
 
 
 ## Dragging (finger or mouse) and the mouse wheel scroll the map. Read here,
@@ -275,7 +330,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Keyboard focus moved to a node: scroll just enough to keep its row in view.
 func _scroll_into_view(row: Control) -> void:
-	var top := row.get_index() * ROW + _offset   # rows are ROW tall: no wait for layout
+	var top := row.offset_top + _offset
 	if top < 0.0:
 		_scroll_by(-top)
 	elif top + ROW > _window.size.y:
@@ -284,12 +339,13 @@ func _scroll_into_view(row: Control) -> void:
 
 ## Scrolls the path by `dy`, as far as its ends allow; whether it moved.
 func _scroll_by(dy: float) -> bool:
-	var height := _path.get_combined_minimum_size().y
+	var height := (_last + 1) * ROW
 	var lowest := minf(0.0, _window.size.y - height)
 	var was := _offset
 	_offset = clampf(_offset + dy, lowest, 0.0)
 	_path.offset_top = _offset
 	_path.offset_bottom = _offset + height
+	_sync_rows()
 	return _offset != was
 
 
@@ -390,7 +446,10 @@ func _open_settings() -> void:
 func _close_settings() -> void:
 	_settings.visible = false
 	_settings_back.visible = true
-	(_resume if _settings_back == _pause else _frontier).grab_focus(true)
+	if _settings_back == _pause:
+		_resume.grab_focus(true)
+	else:
+		_focus_frontier()
 
 
 func _reset_pressed() -> void:

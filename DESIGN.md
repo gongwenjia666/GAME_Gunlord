@@ -404,6 +404,10 @@ view never infers them from diffs of the simulation state.
 - Settings are overall volume, music volume, effects volume, the badges'
   side, graphics, a performance readout, and reset progress (tap twice); kept on the device in
   `user://settings.cfg`, acting through the audio buses Master, Music and SFX.
+- The map shows every node from 1 up to 4 locked ones past the frontier,
+  opening on the frontier. It builds only the rows within a screen of the
+  view and rebuilds them as it scrolls, so it costs the same at any length
+  (issue #29).
 - The map scrolls by dragging (finger or mouse) or the mouse wheel. A press
   that travels more than 14 px is a scroll, never a tap on the node beneath it;
   like a phone's own lists, those first 14 px are not applied, so the path
@@ -577,3 +581,4 @@ Peak scene: 120 squad + ~300 enemies + ~1,500 projectiles.
 | 59 | The APK checks the latest GitHub release for updates and downloads its APK | Active |
 | 60 | The adaptive icon's background is a rounded tile, for launchers that apply no mask | Active |
 | 61 | The map's scroll glides after a flick and a touch catches it, as a phone's own lists do | Active |
+| 62 | The map shows every node from 1, building only the rows near the view | Active |

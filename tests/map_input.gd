@@ -2,7 +2,9 @@ extends SceneTree
 ## Map input, headless: a drag that starts on a node scrolls the map and does
 ## not open the node, and one held still before lifting stays put; a tap opens
 ## it; the mouse wheel scrolls; a flick glides on after lifting, and a touch
-## catches the glide without opening the node under it.
+## catches the glide without opening the node under it. Far along (node 60),
+## the map still reaches node 1 at its bottom while building only the rows
+## near the view.
 ##   godot --headless --path . -s tests/map_input.gd     (prints PASS or FAIL lines)
 
 var _main: Node
@@ -80,8 +82,46 @@ func _process(_delta: float) -> bool:
 		18:
 			_check("a touch catches the glide", screens._offset == _at and screens._glide == 0.0, "offset %.0f -> %.0f" % [_at, screens._offset])
 			_check("catching does not open a node", _chosen == -1, "chosen %d" % _chosen)
+			_main._progress.unlocked = 60
+			screens.refresh_map(_main._progress)
+		22:
+			_check("far along, the map opens on the frontier", screens._frontier != null, "frontier %s" % screens._frontier)
+			for k in 120:   # a long way down, past the first node
+				_wheel(screens, MOUSE_BUTTON_WHEEL_DOWN)
+			var first := _node_button(screens, "1")
+			_check("the map reaches node 1", first != null and screens._window.get_global_rect().intersects(first.get_global_rect()), "lowest built %s" % _lowest(screens))
+			_check("only the rows near the view are built", screens._path.get_child_count() <= 25, "%d rows" % screens._path.get_child_count())
 			return true
 	return false
+
+
+func _node_button(screens: Screens, text: String) -> Button:
+	for row in screens._path.get_children():
+		for c in row.get_children():
+			if c is Button and c.text == text:
+				return c
+	return null
+
+
+func _lowest(screens: Screens) -> int:
+	var low := 9999
+	for row in screens._path.get_children():
+		for c in row.get_children():
+			if c is Button:
+				low = mini(low, int(c.text))
+	return low
+
+
+func _wheel(screens: Screens, button: MouseButton) -> void:
+	var e := InputEventMouseButton.new()
+	e.button_index = button
+	e.pressed = true
+	e.position = _window(screens._window.get_global_rect().get_center())
+	Input.parse_input_event(e)
+	var up := e.duplicate()
+	up.pressed = false
+	Input.parse_input_event(up)
+	Input.flush_buffered_events()
 
 
 func _frontier_button(screens: Screens) -> Button:
