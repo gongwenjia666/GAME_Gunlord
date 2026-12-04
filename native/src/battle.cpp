@@ -138,12 +138,12 @@ void Battle::payouts() {
 			case ObjectSpec::ADD_UNITS: {
 				const int added = squad->enlist(weapon_index[d.weapon], int(n));
 				const bool full = added < int(n);
-				callout(at, full ? String("MAX") : String(d.def->call("caption_for", n)), d.color, full ? "max" : "gain");
+				callout(at, full ? String("满员") : String(d.def->call("caption_for", n)), d.color, full ? "max" : "gain");
 			} break;
 			case ObjectSpec::MULTIPLY: {
 				const int grown = squad->multiply(weapon_index[d.weapon], n);
 				const bool full = grown == 0 && squad->total() >= squad->capacity;
-				callout(at, full ? String("MAX") : "+" + String::num_int64(grown), d.color, full ? "max" : "gain");
+				callout(at, full ? String("满员") : "+" + String::num_int64(grown), d.color, full ? "max" : "gain");
 			} break;
 			case ObjectSpec::REMOVE_UNITS:
 				lose(int(n));

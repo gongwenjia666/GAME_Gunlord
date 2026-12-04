@@ -1,4 +1,14 @@
-# Gunlord
+# 守桥人（Gunlord 汉化版）
+
+> 本仓库为 [`solutionsunity/gunlord`](https://github.com/solutionsunity/gunlord)（Apache-2.0）的中文汉化分叉。
+> 原作者版权与许可见 `LICENSE`、`NOTICE`、`CREDITS.md`；玩法、数值与原生模拟沿用上游，未做改动。
+>
+> 汉化范围：界面文案、关卡名、遗物 / 技能 / 武器名、加载页与结算文案；UI 字体替换为 Noto Sans CJK SC 子集。
+> 内置更新检查已指向本仓库 Releases；安卓包名 `com.gongwenjia.gunlord`。
+
+---
+
+# Gunlord（上游原文）
 
 A portrait mobile crowd shooter. Design: [DESIGN.md](DESIGN.md). Research: [RESEARCH.md](RESEARCH.md).
 

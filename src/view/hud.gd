@@ -15,6 +15,8 @@ const BOSS_RANGE := -40.0           ## a boss's bar shows once it is this close
 const BUTTON := 64.0
 const STATS_EVERY := 0.5            ## seconds between readout refreshes; the worst frame is over that span
 
+const BOSS_NAMES := {soldier = "士兵", runner = "疾跑者", brute = "蛮兵", warlord = "首领"}
+
 var _volume: VolumeButton
 var _clock: Label
 var _wave: Label
@@ -176,7 +178,7 @@ func draw(b: Battle) -> void:
 	_title.modulate.a = clampf(2.2 - _title_age, 0.0, 1.0)
 	var left := maxf(b.level.duration - b.time, 0.0)
 	_clock.text = "%d:%02d" % [int(left) / 60, int(left) % 60]
-	_wave.text = "WAVE %d/%d" % [b.wave, b.waves]
+	_wave.text = "第 %d/%d 波" % [b.wave, b.waves]
 	var total := b.squad.total()
 	_units.text = "%d" % total
 	_fill.max_value = b.squad.capacity
@@ -218,10 +220,10 @@ func draw_stats(view: View, sim_usec: int, scripts_usec: int) -> void:
 	var sim := _stats_sim / 1000.0 / _stats_frames
 	var scripts := _stats_scripts / 1000.0 / _stats_frames
 	var pixels := get_viewport().get_texture().get_size()
-	_stats.text = "FPS %d  frame %.0f ms\nworst %.0f ms\nsim %.1f  scripts %.1f\nengine %.1f\nrender %.1f%s\npixels %dx%d  3d %.2f\nsent %.1fk  drawn %.1fk" % [
+	_stats.text = "帧率 %d  帧 %.0f ms\n最差 %.0f ms\n模拟 %.1f  脚本 %.1f\n引擎 %.1f\n渲染 %.1f%s\n像素 %dx%d  3D %.2f\n发送 %.1fk  绘制 %.1fk" % [
 		roundi(_stats_frames / _stats_time), frame, _stats_worst * 1000.0,
 		sim, scripts, frame - sim - scripts,
-		render, "  gpu %.1f" % gpu if gpu > 0.0 else "", pixels.x, pixels.y, get_viewport().scaling_3d_scale,
+		render, "  GPU %.1f" % gpu if gpu > 0.0 else "", pixels.x, pixels.y, get_viewport().scaling_3d_scale,
 		counts.x / 1000.0, counts.y / 1000.0]
 	_stats_age = 0.0
 	_stats_frames = 0
@@ -266,7 +268,7 @@ func _draw_boss(lane: Lane) -> void:
 	_boss.visible = best >= 0
 	if best < 0:
 		return
-	_boss_name.text = String(lane.def_of(best).id).to_upper()
+	_boss_name.text = String(BOSS_NAMES.get(String(lane.def_of(best).id), lane.def_of(best).id))
 	_boss_bar.max_value = lane.max_hp[best]
 	_boss_bar.value = lane.hp[best]
 

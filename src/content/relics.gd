@@ -10,7 +10,7 @@ extends RefCounted
 ##   shield   an arc ahead of the squad that takes the front line's blows
 
 const SCHEDULE := [&"blades", &"drone", &"shield", &"blades", &"drone", &"shield", &"blades", &"drone", &"shield"]
-const LABELS := {blades = "ORBITING BLADES", drone = "DRONES", shield = "SHIELD"}
+const LABELS := {blades = "环绕刀刃", drone = "无人机", shield = "护盾"}
 const MAX_LEVEL := 3
 const NUMERALS := ["", "I", "II", "III"]
 

@@ -53,7 +53,7 @@ const AUTHORED := [
 	{
 		boss_scale = 1.0, companions = [], brutes_from = 1,
 		plan = &"lanes", formations = [&"block"], pickups = &"alternate", start = [[&"crossbow", 10]], surges = [0.55],
-		name = "Riverbridge", theme = &"dawn",
+		name = "河上大桥", theme = &"dawn",
 		waves = 12, gap = 4.5, horde = 5, growth = 2,
 		runners_from = 99, runners = 0,
 		brute_every = 99, brute_hp = 0.0, brute_step = 0.0, warlord_hp = 500.0,
@@ -65,7 +65,7 @@ const AUTHORED := [
 	{
 		boss_scale = 1.0, companions = [], brutes_from = 1,
 		plan = &"split", formations = [&"block", &"line", &"wedge"], pickups = &"pairs", start = [[&"crossbow", 10]], surges = [0.5],
-		name = "Old Crossing", theme = &"noon",
+		name = "古渡口", theme = &"noon",
 		waves = 20, gap = 4.2, horde = 6, growth = 3,
 		runners_from = 7, runners = 2,
 		brute_every = 5, brute_hp = 230.0, brute_step = 191.0, warlord_hp = 1530.0,
@@ -78,7 +78,7 @@ const AUTHORED := [
 	{
 		boss_scale = 1.0, companions = [], brutes_from = 1,
 		plan = &"open", formations = [&"stream", &"line", &"columns"], pickups = &"scatter", start = [[&"crossbow", 10]], surges = [0.4, 0.75],
-		name = "Runners' Gauntlet", theme = &"afternoon",
+		name = "疾跑者隘口", theme = &"afternoon",
 		waves = 20, gap = 4.0, horde = 5, growth = 2,
 		runners_from = 5, runners = 2,
 		brute_every = 7, brute_hp = 400.0, brute_step = 250.0, warlord_hp = 2400.0,
@@ -91,7 +91,7 @@ const AUTHORED := [
 	{
 		boss_scale = 1.0, companions = [], brutes_from = 1,
 		plan = &"open", formations = [&"block", &"wedge"], pickups = &"bursts", start = [[&"crossbow", 10]], surges = [0.5],
-		name = "Brute Bridge", theme = &"dusk",
+		name = "蛮兵之桥", theme = &"dusk",
 		waves = 21, gap = 4.2, horde = 6, growth = 2,
 		runners_from = 8, runners = 2,
 		brute_every = 4, brute_hp = 240.0, brute_step = 176.0, warlord_hp = 3000.0,
@@ -104,7 +104,7 @@ const AUTHORED := [
 	{
 		boss_scale = 1.0, companions = [], brutes_from = 1,
 		plan = &"lanes", formations = [&"block", &"line", &"wedge", &"columns", &"stream"], pickups = &"alternate", start = [[&"crossbow", 10]], surges = [0.35, 0.7],
-		name = "Warlord's Gate", theme = &"night",
+		name = "领主之门", theme = &"night",
 		waves = 24, gap = 3.9, horde = 8, growth = 5,
 		runners_from = 6, runners = 3,
 		brute_every = 4, brute_hp = 380.0, brute_step = 300.0, warlord_hp = 5200.0,

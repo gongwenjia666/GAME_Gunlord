@@ -108,8 +108,8 @@ func _build_map() -> void:
 	head.offset_top = 100   # below the corner buttons, which sit at the top on narrow phones
 	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_menu.add_child(head)
-	Ui.label(head, "GUNLORD", 110, Ui.GOLD)
-	Ui.label(head, "hold the bridge", 34, Color.WHITE)
+	Ui.label(head, "守桥人", 110, Ui.GOLD)
+	Ui.label(head, "守住桥头", 34, Color.WHITE)
 	var corner := HBoxContainer.new()
 	corner.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	corner.offset_top = 20
@@ -135,7 +135,7 @@ func _build_map() -> void:
 
 ## A newer build is out: the map offers to load it.
 func show_update(version: String) -> void:
-	_update.text = "NEW VERSION %s · TAP TO UPDATE" % version
+	_update.text = "新版本 %s · 点击更新" % version
 	_update.visible = true
 
 
@@ -197,7 +197,7 @@ func _sync_rows() -> void:
 		if not _rows.has(node):
 			_rows[node] = _map_node(node)
 	var y := _row_top(_frontier_node) + ROW * 0.5 + _offset
-	_current.text = "LEVEL %d" % (_frontier_node + 1)
+	_current.text = "第 %d 关" % (_frontier_node + 1)
 	_current.visible = y < 0.0 or y > _window.size.y
 
 
@@ -270,9 +270,9 @@ func _map_node(node: int) -> Control:
 		b.add_theme_stylebox_override("normal", ring)
 	var caption: String = spec.name
 	if boss:
-		caption = "BOSS · " + caption
+		caption = "首领 · " + caption
 	if progress.best.has(node):
-		caption += "\nbest %d" % progress.best[node]
+		caption += "\n最佳 %d" % progress.best[node]
 	var label := Ui.label(row, caption, 26, Color.WHITE if open else Color(1, 1, 1, 0.45))
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if x < 0 else HORIZONTAL_ALIGNMENT_RIGHT
 	label.size = Vector2(300, 80)
@@ -390,10 +390,10 @@ func _scroll_by(dy: float) -> bool:
 func _build_pause() -> void:
 	_pause = _overlay(0.55)
 	var p := _column(_pause)
-	Ui.label(p, "PAUSED", 80, Color.WHITE)
+	Ui.label(p, "已暂停", 80, Color.WHITE)
 	_space(p, 20)
-	_resume = Ui.button(p, "RESUME", Ui.BLUE, func() -> void: resume_chosen.emit())
-	Ui.button(p, "LEVELS", Color(Ui.INK, 0.9), func() -> void: menu_chosen.emit())
+	_resume = Ui.button(p, "继续", Ui.BLUE, func() -> void: resume_chosen.emit())
+	Ui.button(p, "关卡", Color(Ui.INK, 0.9), func() -> void: menu_chosen.emit())
 	_space(p, 10)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -414,11 +414,11 @@ func _controls(parent: Control) -> void:
 func _build_settings() -> void:
 	_settings = _overlay(0.7)
 	var c := _column(_settings)
-	Ui.label(c, "SETTINGS", 72, Color.WHITE)
+	Ui.label(c, "设置", 72, Color.WHITE)
 	_space(c, 16)
-	_volume = _level(c, "audioOn", "VOLUME", &"master")
-	_music = _level(c, "musicOn", "MUSIC", &"music")
-	_sound = _level(c, "target", "EFFECTS", &"sound")
+	_volume = _level(c, "audioOn", "总音量", &"master")
+	_music = _level(c, "musicOn", "音乐", &"music")
+	_sound = _level(c, "target", "音效", &"sound")
 	_space(c, 12)
 	_badges = Ui.button(c, "", Ui.BLUE, func() -> void:
 		setting_changed.emit(&"badges", &"left" if _badge_side == &"right" else &"right"))
@@ -432,9 +432,9 @@ func _build_settings() -> void:
 	_reset = Ui.button(c, "", Color("8a2a2a"), func() -> void: _reset_pressed())
 	_reset.custom_minimum_size = Vector2(460, 88)
 	_space(c, 16)
-	Ui.button(c, "BACK", Color(Ui.INK, 0.9), func() -> void: _close_settings())
+	Ui.button(c, "返回", Color(Ui.INK, 0.9), func() -> void: _close_settings())
 	_space(c, 12)
-	Ui.label(c, "Gunlord v" + Ui.version(), 24, Color(1, 1, 1, 0.6))
+	Ui.label(c, "守桥人 v" + Ui.version(), 24, Color(1, 1, 1, 0.6))
 
 
 ## One volume row: an icon, a name, a slider bound to a Settings field.
@@ -463,18 +463,18 @@ func show_settings(settings: Settings) -> void:
 	_music.set_value_no_signal(settings.music)
 	_sound.set_value_no_signal(settings.sound)
 	_badge_side = settings.badges
-	_badges.text = "BADGES ON THE %s" % String(settings.badges).to_upper()
+	_badges.text = "徽标在%s" % ("右侧" if _badge_side == &"right" else "左侧")
 	_graphics_mode = settings.graphics
-	_graphics.text = "GRAPHICS: %s" % String(settings.graphics).to_upper()
+	_graphics.text = "画面：%s" % ("完整" if _graphics_mode == &"full" else "精简")
 	_stats_on = settings.stats
-	_stats.text = "PERFORMANCE: %s" % ("SHOWN" if settings.stats else "HIDDEN")
+	_stats.text = "性能：%s" % ("显示" if settings.stats else "隐藏")
 
 
 func _open_settings() -> void:
 	_settings_back = _pause if _pause.visible else _menu
 	_settings_back.visible = false
 	_armed = false
-	_reset.text = "RESET PROGRESS"
+	_reset.text = "重置进度"
 	_settings.visible = true
 	_volume.grab_focus(true)
 
@@ -491,10 +491,10 @@ func _close_settings() -> void:
 func _reset_pressed() -> void:
 	if not _armed:
 		_armed = true
-		_reset.text = "TAP AGAIN TO RESET"
+		_reset.text = "再点一次确认重置"
 		return
 	_armed = false
-	_reset.text = "PROGRESS RESET"
+	_reset.text = "进度已重置"
 	reset_chosen.emit()
 
 
@@ -521,17 +521,17 @@ func _build_result() -> void:
 ## The battle's outcome, with the choices that follow it.
 func show_result(won: bool, line: String, index: int, has_next: bool) -> void:
 	hide_all()
-	_result_title.text = "VICTORY" if won else "DEFEAT"
+	_result_title.text = "胜利" if won else "战败"
 	_result_title.add_theme_color_override("font_color", Ui.GOLD if won else Color("ff8a7a"))
 	_result_line.text = line
 	for child in _result_buttons.get_children():
 		_result_buttons.remove_child(child)
 		child.queue_free()
 	if won and has_next:
-		Ui.button(_result_buttons, "NEXT", Ui.BLUE, func() -> void: level_chosen.emit(index + 1))
-	Ui.button(_result_buttons, "REPLAY" if won else "RETRY", Ui.BLUE if not won else Color(Ui.INK, 0.9),
+		Ui.button(_result_buttons, "下一关", Ui.BLUE, func() -> void: level_chosen.emit(index + 1))
+	Ui.button(_result_buttons, "再来一次" if won else "重试", Ui.BLUE if not won else Color(Ui.INK, 0.9),
 			func() -> void: level_chosen.emit(index))
-	Ui.button(_result_buttons, "LEVELS", Color(Ui.INK, 0.9), func() -> void: menu_chosen.emit())
+	Ui.button(_result_buttons, "关卡", Color(Ui.INK, 0.9), func() -> void: menu_chosen.emit())
 	_result.visible = true
 	_result_buttons.get_child(0).grab_focus(true)
 

@@ -15,7 +15,7 @@ extends SceneTree
 
 const Bots := preload("res://tools/bots.gd")
 const OUT := "res://assets/art/"
-const FONT := preload("res://assets/third_party/lilita-one/LilitaOne-Regular.ttf")
+const FONT := preload("res://assets/third_party/noto-sc/NotoSansSC-Regular.ttf")
 const BLUE := Color("2f6fe0")
 const INK := Color(0.07, 0.09, 0.16)
 const GOLD := Color("f5c542")
@@ -220,8 +220,8 @@ func _battle() -> void:
 	shade.offset_bottom = 520
 	layer.add_child(shade)
 	# Laid out in the UI's 720-wide design space, which stretches to the window.
-	_title(layer, "GUNLORD", 140, GOLD, 100)
-	_title(layer, "hold the bridge", 44, Color.WHITE, 270)
+	_title(layer, "守桥人", 140, GOLD, 100)
+	_title(layer, "守住桥头", 44, Color.WHITE, 270)
 
 
 func _title(layer: CanvasLayer, text: String, size: int, color: Color, y: float) -> void:

@@ -14,21 +14,21 @@ extends RefCounted
 ##   rockets  homing rockets from the squad, more of them with its size
 ##   freeze   the lane stands still while the squad keeps firing
 const SURGES := {
-	chain = {label = "CHAIN LIGHTNING", seconds = 10.0, color = Color("8fe3ff")},
-	flame = {label = "FLAMES", seconds = 8.0, color = Color("ff8a2a")},
-	rockets = {label = "ROCKETS", seconds = 10.0, color = Color("ff4a4a")},
-	freeze = {label = "FREEZE", seconds = 6.0, color = Color("bfe8ff")},
+	chain = {label = "连锁闪电", seconds = 10.0, color = Color("8fe3ff")},
+	flame = {label = "烈焰", seconds = 8.0, color = Color("ff8a2a")},
+	rockets = {label = "火箭", seconds = 10.0, color = Color("ff4a4a")},
+	freeze = {label = "冻结", seconds = 6.0, color = Color("bfe8ff")},
 }
 
 
 ## Weapons no unit carries: fired by surges and relics. Their shots index past the roster.
 static func arms() -> Array[WeaponDef]:
 	var list: Array[WeaponDef] = [
-		_weapon(&"drone", "Drone", {
+		_weapon(&"drone", "无人机", {
 			damage = 3.0, fire_rate = 4.0, aim = WeaponDef.Aim.AUTO,
 			reach = 30.0, projectile_speed = 40.0, color = Color("f5c542"), projectile = &"tracer",
 		}),
-		_weapon(&"rocket", "Rocket", {
+		_weapon(&"rocket", "火箭", {
 			damage = 12.0, aim = WeaponDef.Aim.AUTO, splash = 1.6, homing = true,
 			reach = 45.0, projectile_speed = 20.0, color = Color("ff4a4a"), projectile = &"rocket",
 		}),
@@ -38,19 +38,19 @@ static func arms() -> Array[WeaponDef]:
 
 static func weapons() -> Array[WeaponDef]:
 	var list: Array[WeaponDef] = [
-		_weapon(&"cannon", "Cannon", {
+		_weapon(&"cannon", "火炮", {
 			damage = 10.0, fire_rate = 0.5, aim = WeaponDef.Aim.AUTO, splash = 2.2,
 			reach = 34.0, projectile_speed = 24.0, color = Color("f2a516"), size = 1.5, model = &"cannon", projectile = &"ball",
 		}),
-		_weapon(&"gatling", "Gatling", {
+		_weapon(&"gatling", "机枪", {
 			damage = 1.0, fire_rate = 9.0, aim = WeaponDef.Aim.AUTO, jitter = 4.0,
 			reach = 18.0, projectile_speed = 45.0, color = Color("b05cf0"), size = 1.15, model = &"gatlinger", projectile = &"tracer",
 		}),
-		_weapon(&"gun", "Gun", {
+		_weapon(&"gun", "步枪", {
 			damage = 2.0, fire_rate = 2.5, pierce = 1,
 			reach = 40.0, projectile_speed = 50.0, color = Color("3fd1c9"), model = &"gunner", projectile = &"tracer",
 		}),
-		_weapon(&"crossbow", "Crossbow", {
+		_weapon(&"crossbow", "弩", {
 			damage = 1.0, fire_rate = 1.5, reach = 26.0, projectile_speed = 32.0, color = Color("4d8df7"),
 			model = &"crossbowman", projectile = &"bolt",
 		}),

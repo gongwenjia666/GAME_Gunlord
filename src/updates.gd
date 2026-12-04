@@ -9,8 +9,8 @@ extends Node
 signal available(version: String)
 
 const EVERY := 120.0          ## seconds between checks at most
-const CACHE_PREFIX := "Gunlord-sw-cache-"   ## the service worker's caches: the project name, then Godot's suffix
-const LATEST_RELEASE := "https://api.github.com/repos/solutionsunity/gunlord/releases/latest"
+const CACHE_PREFIX := "shouqiao-sw-cache-"   ## the service worker's caches: the project name, then Godot's suffix
+const LATEST_RELEASE := "https://api.github.com/repos/gongwenjia666/GAME_Gunlord/releases/latest"
 
 var _request := HTTPRequest.new()
 var _last := -EVERY

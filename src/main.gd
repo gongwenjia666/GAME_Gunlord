@@ -173,11 +173,11 @@ func _finish() -> void:
 	if won:
 		_progress.record_victory(index, _battle.squad.total())
 	var line := "%d · %s\n" % [index + 1, level.name]
-	line += "%d of %d standing" % [_battle.squad.total(), level.capacity] if won \
-			else "fell at wave %d of %d" % [_battle.wave, _battle.waves]
+	line += "%d / %d 人存活" % [_battle.squad.total(), level.capacity] if won \
+			else "倒在第 %d/%d 波" % [_battle.wave, _battle.waves]
 	var relic := Relics.earned(index)
 	if won and not relic.is_empty():
-		line += "\nRELIC: %s %s" % [Relics.LABELS[relic[0]], Relics.NUMERALS[relic[1]]]
+		line += "\n遗物：%s %s" % [Relics.LABELS[relic[0]], Relics.NUMERALS[relic[1]]]
 	_screens.show_result(won, line, index, true)
 
 

@@ -4,7 +4,7 @@ extends RefCounted
 ## for labels, buttons, icon buttons, chips and bars that the HUD and the
 ## screens share.
 
-const FONT := preload("res://assets/third_party/lilita-one/LilitaOne-Regular.ttf")
+const FONT := preload("res://assets/third_party/noto-sc/NotoSansSC-Regular.ttf")
 const INK := Color(0.07, 0.09, 0.16)
 const GOLD := Color("f5c542")
 const BLUE := Color("2f6fe0")

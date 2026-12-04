@@ -43,7 +43,7 @@ jobs:
           echo "name=$name" >> "$GITHUB_OUTPUT"
           echo "Version: $name"
           sed -i "s/^version\/code=.*/version\/code=${GITHUB_RUN_NUMBER}/; s/^version\/name=.*/version\/name=\"$name\"/" export_presets.cfg
-          sed -i "s/^config\/name=\"Gunlord\"$/config\/name=\"Gunlord\"\nconfig\/version=\"$name\"/" project.godot
+          sed -i "s/^config\/name=\"守桥人\"$/config\/name=\"守桥人\"\nconfig\/version=\"$name\"/" project.godot
           grep -q "config/version=\"$name\"" project.godot
 
       - name: Cache Godot
@@ -219,11 +219,11 @@ jobs:
           # Notes: every commit since the previous version tag, by its subject.
           previous=$(git describe --tags --abbrev=0 --match 'v*' "$GITHUB_REF_NAME^" 2>/dev/null || true)
           {
-            echo "Play in the browser: https://solutionsunity.github.io/gunlord/"
-            echo "Android: install the APK below (allow installs from unknown sources)."
+            echo "网页版：https://gongwenjia666.github.io/GAME_Gunlord/"
+            echo "安卓：安装下方 APK（需允许未知来源安装）。"
             echo
-            echo "## Changes${previous:+ since $previous}"
+            echo "## 更新内容${previous:+（自 $previous 起）}"
             git log --no-merges --pretty='- %s' ${previous:+$previous..}"$GITHUB_REF_NAME"
           } > notes.md
           gh release create "$GITHUB_REF_NAME" "gunlord-${{ needs.export.outputs.version }}.apk" \
-            -R "$GITHUB_REPOSITORY" --title "Gunlord $GITHUB_REF_NAME" --notes-file notes.md
+            -R "$GITHUB_REPOSITORY" --title "守桥人 $GITHUB_REF_NAME" --notes-file notes.md

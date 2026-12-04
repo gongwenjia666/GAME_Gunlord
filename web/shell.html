@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 	<!-- Gunlord's loading page: Godot's web shell (misc/dist/html/full-size.html,
 	     4.7.2) restyled; the engine-loading script is Godot's, with our progress bar. -->
 	<head>
@@ -145,11 +145,11 @@ body {
 	</head>
 	<body>
 		<canvas id="canvas">
-			Your browser does not support the canvas tag.
+			您的浏览器不支持 canvas 标签。
 		</canvas>
 
 		<noscript>
-			Gunlord needs JavaScript to run.
+			守桥人需要 JavaScript 才能运行。
 		</noscript>
 
 		<div id="status">
@@ -157,7 +157,7 @@ body {
 			<img id="status-splash" src="$GODOT_SPLASH" alt="">
 			<div id="status-progress">
 				<div id="status-bar"><div id="status-fill" class="sweeping"></div></div>
-				<div id="status-text">Manning the bridge</div>
+				<div id="status-text">正在守桥</div>
 			</div>
 			<div id="status-notice"></div>
 		</div>
@@ -198,10 +198,10 @@ const engine = new Engine(GODOT_CONFIG);
 			const pct = Math.min(100, Math.round(current * 100 / total));
 			statusFill.classList.remove('sweeping');
 			statusFill.style.width = pct + '%';
-			statusText.textContent = pct < 100 ? 'Raising the banners  ' + pct + '%' : 'Manning the bridge';
+			statusText.textContent = pct < 100 ? '正在集结  ' + pct + '%' : 'Manning the bridge';
 		} else {
 			statusFill.classList.add('sweeping');
-			statusText.textContent = 'Manning the bridge';
+			statusText.textContent = '正在守桥';
 		}
 	}
 
@@ -238,7 +238,7 @@ const engine = new Engine(GODOT_CONFIG);
 		} else if (typeof err === 'string') {
 			setStatusNotice(err);
 		} else {
-			setStatusNotice('An unknown error occurred.');
+			setStatusNotice('发生未知错误。');
 		}
 		setStatusMode('notice');
 		initializing = false;
@@ -276,7 +276,7 @@ const engine = new Engine(GODOT_CONFIG);
 			});
 		} else {
 			// Display the message as usual
-			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
+			const missingMsg = '错误\n当前浏览器缺少运行本游戏所需的以下功能：\n';
 			displayFailureNotice(missingMsg + missing.join('\n'));
 		}
 	} else {

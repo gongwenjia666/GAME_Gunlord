@@ -37,10 +37,10 @@ const STARTS := [
 ]
 const OPENING_CRATES := [&"gun_crate", &"gun_crate", &"gatling_crate", &"cannon_crate"]
 const THEMES := [&"dawn", &"noon", &"afternoon", &"dusk", &"night"]
-const FIRST := ["Ashen", "Iron", "Raven", "Thorn", "Grey", "Storm", "Hollow", "Red", "Wolf", "Frost",
-		"Silent", "Broken", "High", "Old", "Black", "Golden", "Bitter", "Lantern", "Salt", "Ember"]
-const SECOND := ["Ford", "Crossing", "Span", "Gate", "Causeway", "Arch", "Bridge", "Pass", "Weir",
-		"Rampart", "Landing", "Narrows"]
+const FIRST := ["灰烬", "钢铁", "乌鸦", "荆棘", "灰雾", "风暴", "空谷", "赤焰", "苍狼", "寒霜",
+		"寂静", "残垣", "高地", "古旧", "玄铁", "鎏金", "苦风", "灯火", "盐风", "余烬"]
+const SECOND := ["渡口", "关隘", "长桥", "大门", "堤道", "拱门", "桥梁", "山口", "堰坝",
+		"壁垒", "滩头", "狭道"]
 const BOSS_EVERY := 5
 const OPENING_WAVES := 5
 const OPENING_AT := 10.0
@@ -75,7 +75,7 @@ static func forge(node: int, intensity: float, variant := 0, boss := 1.0) -> Dic
 	var waves := clampi(16 + int(depth / 4.0) + rng.randi_range(0, 3), 16, 28)
 	var gap := rng.randf_range(3.8, 4.4)
 	var spec := {
-		name = "%s %s" % [FIRST[rng.randi() % FIRST.size()], SECOND[rng.randi() % SECOND.size()]],
+		name = "%s%s" % [FIRST[rng.randi() % FIRST.size()], SECOND[rng.randi() % SECOND.size()]],
 		theme = THEMES[rng.randi() % THEMES.size()],
 		character = character,
 		plan = PLANS[rng.randi() % PLANS.size()],
