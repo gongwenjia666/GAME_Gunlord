@@ -162,17 +162,18 @@ jobs:
           grep -q "cache: 'reload'" $sw
 
       - name: Export Android
-        env:
-          GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ runner.temp }}/release.keystore
-          GODOT_ANDROID_KEYSTORE_RELEASE_USER: gunlord
-          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
-          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > "$GODOT_ANDROID_KEYSTORE_RELEASE_PATH"
           mkdir -p build/android
+          # Release signing only when the keystore secrets are configured; otherwise Godot falls back to the debug certificate.
+          if [ -n "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" ]; then
+            echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_USER=gunlord" >> "$GITHUB_ENV"
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" >> "$GITHUB_ENV"
+          fi
           $GODOT --headless --path . --export-release Android build/android/gunlord.apk
           test -f build/android/gunlord.apk
           unzip -l build/android/gunlord.apk | grep -q "lib/arm64-v8a/libgunlord.android.template_release.arm64.so"
-          rm "$GODOT_ANDROID_KEYSTORE_RELEASE_PATH"
 
       - uses: actions/upload-pages-artifact@v5
         with:
