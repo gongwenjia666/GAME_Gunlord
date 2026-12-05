@@ -1,5 +1,7 @@
 # Gunlord — Research
 
+> 说明：本文件为上游英文调研笔记，随上游保留、未翻译；游戏内界面已全部汉化。
+
 Collected 2026-11-19. This is a snapshot: versions, prices and licenses change,
 so check them again before relying on them. Claims are labelled **verified**
 (the source was read) or **inferred**.

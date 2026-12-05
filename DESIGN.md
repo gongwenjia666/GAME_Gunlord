@@ -1,5 +1,7 @@
 # Gunlord — Design
 
+> 说明：本文件为上游英文开发设计文档，随上游保留、未翻译；游戏内界面已全部汉化。
+
 A portrait mobile crowd shooter. Your squad holds the bottom of a lane while
 everything else comes down it toward you. You drag the squad left and right,
 and where you stand decides what you shoot. Every second is a choice between
